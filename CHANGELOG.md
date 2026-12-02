@@ -2,6 +2,12 @@
 
 All notable changes to PageGlass are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.4] — 2026-12-02
+
+### Fixed
+- Vivaldi's "restart to update" button merged into a capsule with its neighbours and its full-bleed accent disc spilled out of the glass. It is now a stand-alone circle with the disc sized inside it.
+- PageGlass's own toggle is always a stand-alone circle.
+
 ## [1.0.3] — 2026-11-28
 
 ### Fixed
