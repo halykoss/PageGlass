@@ -2,6 +2,24 @@
 
 All notable changes to PageGlass are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Firefox 1.0.3 — 2026-12-25
+
+First published version of [PageGlass for Firefox](firefox/README.md). It has its own version number.
+
+### Added
+- Liquid Glass theme for Firefox's toolbars, tabs and sidebar, in CSS only, with light and dark appearance. Tested on Firefox 162 for macOS.
+- Live bar: the toolbars show the page below them, with a curved refraction at the lower edge. `pageglass.live` = `false` switches to static glass, `pageglass.disabled` = `true` to stock Firefox.
+- Neighbouring buttons melt into one capsule. Back and Forward always share one, and an unavailable one only dims its arrow.
+- Tab group labels as tinted glass tiles, with the group's line inside the sidebar pane.
+- Installer and uninstaller for the Firefox profile, and a macOS updater that makes a backup first.
+- The release zip includes the Firefox version, and CI tests its installer.
+
+## [1.0.4] — 2026-12-02
+
+### Fixed
+- Vivaldi's "restart to update" button merged into a capsule with its neighbours and its full-bleed accent disc spilled out of the glass. It is now a stand-alone circle with the disc sized inside it.
+- PageGlass's own toggle is always a stand-alone circle.
+
 ## [1.0.3] — 2026-11-28
 
 ### Fixed

@@ -1,5 +1,5 @@
 /*!
- * PageGlass 1.0.3 — Liquid Glass look for the Vivaldi browser UI.
+ * PageGlass 1.0.4 — Liquid Glass look for the Vivaldi browser UI.
  * https://github.com/halykoss/PageGlass · MIT License
  *
  * Runs inside Vivaldi's own window (window.html). It captures the visible tab
@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   if(window.__pageGlass)return;
-  const VERSION='1.0.3';
+  const VERSION='1.0.4';
   const STORE='pageglass.enabled';
   const T={off:'off',on:n=>`on · ${n} captures`,paused:'paused on this page',noimg:'no image',toggle:'click to turn on/off'};
   const api=globalThis.chrome||globalThis.browser;
@@ -51,8 +51,9 @@
     return !!b.querySelector('svg,img,.button-icon')||!!b.textContent.trim();
   };
   // Vivaldi tags toolbar buttons with a language-independent data-name.
-  const role=item=>item?.querySelector(':scope>button')?.getAttribute('data-name')||'';
-  const SOLO=/^(Reload|Stop)$/, NAV=/^(Back|Forward)$/;
+  const role=item=>{const b=item?.querySelector?.(':scope>button');return b?.getAttribute('data-name')||b?.getAttribute('name')||'';};
+  // Stand-alone circles: Reload/Stop, Vivaldi's "restart to update" button and PageGlass's own toggle.
+  const SOLO=/^(Reload|Stop|UpdateButton|PageGlass)$/, NAV=/^(Back|Forward)$/;
   // May two neighbouring buttons share one capsule?
   //  - Reload/Stop always stands alone (its own circle).
   //  - Back and Forward pair up only with each other, and only while both are available;
@@ -91,7 +92,7 @@
     const bar=document.querySelector('.toolbar-mainbar');
     if(!bar||document.getElementById('pageglass-toggle'))return;
     const holder=document.createElement('div');holder.className='button-toolbar';holder.id='pageglass-toggle';
-    button=document.createElement('button');button.type='button';button.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 14c1-5 4-6 8-5M8 17l8-10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+    button=document.createElement('button');button.type='button';button.dataset.name='PageGlass';button.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 14c1-5 4-6 8-5M8 17l8-10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
     button.onclick=()=>{pg.enabled=!pg.enabled;try{api?.storage?.local?.set({[STORE]:pg.enabled});}catch{}clear();status();if(pg.enabled)refresh();};holder.append(button);bar.append(holder);status();
   }
   const css=document.createElement('style');css.id='pageglass-style';css.textContent=`
@@ -185,6 +186,10 @@
     #browser .pg-surface .toolbar-mainbar .pg-run-start{border-radius:999px 0 0 999px!important;padding-left:2px!important;margin-left:4px!important;box-shadow:inset 0 1px 0 var(--pg-rim),inset .5px 0 0 var(--pg-ring),inset 0 -.5px 0 var(--pg-rim-soft),var(--pg-float)!important;}
     #browser .pg-surface .toolbar-mainbar .pg-run-end{border-radius:0 999px 999px 0!important;padding-right:2px!important;margin-right:4px!important;box-shadow:inset 0 1px 0 var(--pg-rim),inset -.5px 0 0 var(--pg-ring),inset 0 -.5px 0 var(--pg-rim-soft),var(--pg-float)!important;}
     #browser .pg-surface .toolbar-mainbar .pg-run-start.pg-run-end{border-radius:999px!important;width:32px!important;min-width:32px!important;padding:2px!important;justify-content:center;}
+    /* "Restart to update" button: its icon is a full-bleed accent disc. Shrink it inside the glass
+       circle (transform, not width/height, so SVGs without a viewBox are not cropped); icon only. */
+    #browser .pg-surface .toolbar-mainbar :is(button[name="UpdateButton"],button[data-name="UpdateButton"]) :is(svg,img){transform:scale(.74);transform-origin:50% 50%;}
+    #browser .pg-surface .toolbar-mainbar :is(button[name="UpdateButton"],button[data-name="UpdateButton"]) .button-title{display:none!important;}
     #browser .pg-surface .toolbar-mainbar .pg-run-start.pg-run-end>button{width:28px!important;min-width:28px!important;max-width:28px!important;flex:0 0 28px!important;}
     #browser .pg-surface .toolbar-mainbar .pg-run-start.pg-run-end:has(>button:disabled){opacity:.55;}
     #browser .pg-surface .toolbar-mainbar .pg-run-start.pg-run-end>button:disabled{opacity:.7;}
