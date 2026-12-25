@@ -20,7 +20,7 @@ jobs:
           node --check src/pageglass.js
           node --check tools/cdp.mjs
           node --check tools/record-demo.mjs
-          python3 -m py_compile pageglass.py
+          python3 -m py_compile pageglass.py firefox/install.py
 
       - name: Installer round-trip on a fake Vivaldi
         run: |
@@ -39,6 +39,23 @@ jobs:
           python3 pageglass.py uninstall --vivaldi "$fake"
           [ "$(sha256sum "$fake/window.html")" = "$before" ]
           test ! -f "$fake/pageglass.js"
+
+      - name: Firefox installer round-trip on a fake profile
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/firefox-profile"
+          mkdir -p "$p/chrome"
+          echo '/* mine */' > "$p/chrome/userChrome.css"
+          echo 'user_pref("mine", true);' > "$p/user.js"
+          python3 firefox/install.py --profile "$p"
+          python3 firefox/install.py --profile "$p"          # update path
+          cmp firefox/pageglass.css "$p/chrome/pageglass.css"
+          [ "$(grep -c pageglass.css "$p/chrome/userChrome.css")" = 1 ]
+          [ "$(grep -c PageGlass "$p/user.js")" = 1 ]
+          python3 firefox/install.py uninstall --profile "$p"
+          test ! -f "$p/chrome/pageglass.css"
+          [ "$(cat "$p/chrome/userChrome.css")" = '/* mine */' ]
+          grep -q mine "$p/user.js"
 
       - name: Build release zip
         run: scripts/build-release.sh

@@ -1,13 +1,14 @@
 <h1 align="center">PageGlass</h1>
 
 <p align="center">
-  <b>A Liquid Glass look for the Vivaldi browser.</b><br>
+  <b>A Liquid Glass look for the Vivaldi and Firefox browsers.</b><br>
   Clear glass toolbars that let the page you're reading shine through — live, while you scroll.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Vivaldi 8.x" src="https://img.shields.io/badge/Vivaldi-8.x-ef3939.svg">
+  <a href="firefox/README.md"><img alt="Firefox 162" src="https://img.shields.io/badge/Firefox-162-ff7139.svg"></a>
   <img alt="macOS tested" src="https://img.shields.io/badge/macOS-tested-black.svg">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen.svg">
 </p>
@@ -18,6 +19,17 @@
 </p>
 
 ---
+
+## Choose your browser
+
+| Browser | How it works | Guide |
+|---|---|---|
+| **Vivaldi 8.x** | A script added to Vivaldi's own window | This page |
+| **Firefox 162** | CSS only, installed in your profile | [firefox/README.md](firefox/README.md) |
+
+<p align="center"><img src="docs/firefox-light.png" alt="PageGlass for Firefox, light appearance" width="760"></p>
+
+Everything below is about the Vivaldi version.
 
 ## Features
 
@@ -118,6 +130,7 @@ After editing, run `python3 pageglass.py install` again and restart Vivaldi.
 ```
 src/pageglass.js        the mod itself (runs in Vivaldi's window)
 pageglass.py            installer / uninstaller (standard library only)
+firefox/                the Firefox version: theme, installer and guide
 demo/index.html         self-made demo page used for the recordings
 tools/record-demo.mjs   records the demo from a throw-away Vivaldi profile via DevTools
 tools/make-video.sh     turns the recorded frames into docs/demo.mp4 and docs/demo.gif
@@ -130,4 +143,4 @@ To re-record the demo, see the comments at the top of [`tools/record-demo.mjs`](
 
 [MIT](LICENSE) © 2026 Federico Pennino
 
-PageGlass is an independent project, not affiliated with or endorsed by Vivaldi Technologies or Apple. “Liquid Glass” refers to the design language that inspired it.
+PageGlass is an independent project, not affiliated with or endorsed by Vivaldi Technologies, Mozilla or Apple. “Liquid Glass” refers to the design language that inspired it.

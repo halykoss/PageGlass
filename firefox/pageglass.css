@@ -1,0 +1,158 @@
+/*!
+ * PageGlass for Firefox 1.0.3 — Liquid Glass look for the Firefox browser UI.
+ * https://github.com/halykoss/PageGlass · MIT License
+ *
+ * CSS only. The live bar samples the page below it. about:config switches:
+ *   pageglass.live      false = static glass, no continuous redraw
+ *   pageglass.disabled  true = stock Firefox
+ */
+@media not (-moz-pref("pageglass.disabled")) {
+
+/* ── Palette, same values as PageGlass for Vivaldi. Light first, dark below. ── */
+:root{
+  --pg-ink:#1d1d1f;--pg-bar-tint:rgba(250,250,252,.39);--pg-strip-tint:rgba(250,250,252,.44);--pg-sheen:rgba(255,255,255,.10);
+  --pg-rim:rgba(255,255,255,.78);--pg-rim-soft:rgba(255,255,255,.30);--pg-line:rgba(0,0,0,.06);
+  --pg-glass:rgba(255,255,255,.20);--pg-glass-hi:rgba(255,255,255,.34);--pg-spec:rgba(255,255,255,.38);
+  --pg-hover:rgba(255,255,255,.38);--pg-press:rgba(255,255,255,.55);--pg-shadow:rgba(0,0,0,.14);--pg-ring:rgba(255,255,255,.45);
+  --pg-float:inset 0 -3px 4px -3px var(--pg-spec),inset 0 3px 5px -4px var(--pg-rim),0 5px 13px -6px var(--pg-shadow),0 1px 3px -1px rgba(0,0,0,.13);
+  --pg-accent:#0a84ff;--pg-fallback:#eeeef1;
+  --pg-tone:saturate(1.45) brightness(1.03);
+  /* Blurring at the window edge mixes in transparent pixels: make the result opaque again. */
+  --pg-solid:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><filter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feComponentTransfer><feFuncA type='linear' slope='255'/></feComponentTransfer></filter></svg>#f");
+  --pg-fill:radial-gradient(30px 22px at 13px 2px,var(--pg-spec),transparent 100%),linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass) 46%,var(--pg-glass) 74%,var(--pg-glass-hi));
+  --pg-edge:inset 0 1px 0 var(--pg-rim),inset 0 0 0 .5px var(--pg-ring),inset 0 -.5px 0 var(--pg-rim-soft),var(--pg-float);
+  --pg-spring:background-color 140ms ease,transform 260ms cubic-bezier(.3,1.6,.5,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --pg-ink:#f5f5f7;--pg-bar-tint:rgba(15,16,21,.51);--pg-strip-tint:rgba(26,26,30,.44);--pg-sheen:rgba(255,255,255,.04);
+  --pg-rim:rgba(255,255,255,.32);--pg-rim-soft:rgba(255,255,255,.10);--pg-line:rgba(0,0,0,.22);
+  --pg-glass:rgba(255,255,255,.05);--pg-glass-hi:rgba(255,255,255,.11);--pg-spec:rgba(255,255,255,.14);
+  --pg-hover:rgba(255,255,255,.10);--pg-press:rgba(255,255,255,.18);--pg-shadow:rgba(0,0,0,.42);--pg-ring:rgba(255,255,255,.12);
+  --pg-fallback:#2c2c31;
+  --pg-tone:saturate(1.15) brightness(.92);
+}}
+
+/* ── Bar material: neutral glass with a whisper of tint. ── */
+#navigator-toolbox{position:relative!important;z-index:10!important;background:transparent!important;border:0!important;color:var(--pg-ink)!important;
+  --toolbar-color:var(--pg-ink)!important;--toolbarbutton-icon-fill:var(--pg-ink)!important;--tab-selected-textcolor:var(--pg-ink)!important;
+  --toolbarbutton-hover-background:var(--pg-hover)!important;--toolbarbutton-active-background:var(--pg-press)!important;}
+#navigator-toolbox::after{content:"";position:absolute;inset:0;pointer-events:none;}
+#navigator-toolbox::after{z-index:-1;
+  background:linear-gradient(165deg,var(--pg-sheen),transparent 42%),linear-gradient(to top,var(--pg-rim-soft),transparent 3px),var(--pg-bar-tint);
+  box-shadow:inset 0 -1px var(--pg-line),0 2px 6px -4px var(--pg-shadow);}
+#navigator-toolbox>*,#TabsToolbar,#nav-bar,#PersonalToolbar,#toolbar-menubar{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--pg-ink)!important;}
+#browser,body{background-color:var(--pg-fallback)!important;}
+
+/* ── Buttons: glass circles. Neighbours that are visible and enabled melt into one capsule, as in
+   Safari. Sidebar, Reload, VPN (it has a label) and the menu button always stand alone; Back and
+   Forward always share a capsule; an unavailable one only dims its arrow. A button joined on one side loses that side's rounding,
+   rim and shadow; hidden buttons in between are skipped (up to three). ── */
+#nav-bar .toolbarbutton-1,#nav-bar-customization-target>*{--pg-l:999px;--pg-r:999px;--pg-rim-l:.5px;--pg-rim-r:.5px;--pg-cut-l:-24px;--pg-cut-r:-24px;--pg-glint:var(--pg-spec);--pg-glint-w:30px;--pg-squish:.9;}
+#nav-bar .unified-extensions-item .toolbarbutton-1{--pg-l:inherit;--pg-r:inherit;--pg-rim-l:inherit;--pg-rim-r:inherit;--pg-cut-l:inherit;--pg-cut-r:inherit;--pg-glint:inherit;--pg-glint-w:inherit;--pg-squish:inherit;}
+#nav-bar .toolbarbutton-1>:is(.toolbarbutton-icon,.toolbarbutton-badge-stack){
+  --pg-face:radial-gradient(var(--pg-glint-w) 22px at 13px 2px,var(--pg-glint),transparent 100%),linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass) 46%,var(--pg-glass) 74%,var(--pg-glass-hi));
+  background:var(--pg-face)!important;color:var(--pg-ink)!important;transition:var(--pg-spring);
+  border-radius:var(--pg-l) var(--pg-r) var(--pg-r) var(--pg-l)!important;clip-path:inset(-24px var(--pg-cut-r) -24px var(--pg-cut-l));
+  box-shadow:inset 0 1px 0 var(--pg-rim),inset var(--pg-rim-l) 0 0 var(--pg-ring),inset calc(-1*var(--pg-rim-r)) 0 0 var(--pg-ring),inset 0 -.5px 0 var(--pg-rim-soft),var(--pg-float)!important;}
+#nav-bar .toolbarbutton-1:not([disabled]):hover>:is(.toolbarbutton-icon,.toolbarbutton-badge-stack){background:var(--pg-face),var(--pg-hover)!important;}
+#nav-bar .toolbarbutton-1:not([disabled]):is([open],[checked],:hover:active)>:is(.toolbarbutton-icon,.toolbarbutton-badge-stack){background:var(--pg-face),var(--pg-press)!important;}
+#nav-bar .toolbarbutton-1:not([disabled]):hover:active>:is(.toolbarbutton-icon,.toolbarbutton-badge-stack){transform:scale(var(--pg-squish));transition-duration:80ms;}
+#nav-bar .toolbarbutton-1[disabled]{opacity:.55!important;}
+#nav-bar :is(#back-button,#forward-button)[disabled]{opacity:1!important;}
+#nav-bar :is(#back-button,#forward-button)[disabled]>.toolbarbutton-icon{opacity:1!important;fill:color-mix(in srgb,var(--pg-ink) 38%,transparent)!important;}
+/* Joined to the previous button. */
+:is(#back-button+#forward-button,
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)+[hidden]+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)+[hidden]+[hidden]+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)){--pg-l:0px;--pg-rim-l:0px;--pg-cut-l:0px;--pg-glint:transparent;--pg-squish:1;padding-inline-start:0!important;margin-inline-start:0!important;}
+/* Joined to the next button. */
+:is(#back-button:has(+#forward-button),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button):has(+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button):has(+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button):has(+[hidden]+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button)),
+#nav-bar-customization-target>:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button):has(+[hidden]+[hidden]+[hidden]+:is(.toolbarbutton-1,.unified-extensions-item):not([hidden],[disabled],#sidebar-button,#back-button,#forward-button,#ipprotection-button))){--pg-r:0px;--pg-rim-r:0px;--pg-cut-r:0px;--pg-glint-w:18px;--pg-squish:1;padding-inline-end:0!important;margin-inline-end:0!important;}
+/* Extension buttons keep their spacing on an inner button: move it to the wrapper so it can collapse. */
+#nav-bar .unified-extensions-item .toolbarbutton-1{padding-inline:0!important;margin-inline:0!important;}
+#nav-bar-customization-target>.unified-extensions-item{padding-inline:2px;margin-inline:0!important;}
+
+/* ── Address and search fields: floating capsules. The open suggestions panel stays opaque. ── */
+#urlbar:not([open])>.urlbar-background,#searchbar{background:var(--pg-fill)!important;border:0!important;outline:0!important;border-radius:999px!important;box-shadow:var(--pg-edge)!important;}
+#urlbar[focused]:not([open])>.urlbar-background,#searchbar:focus-within{box-shadow:inset 0 1px 0 var(--pg-rim),0 0 0 3px color-mix(in srgb,var(--pg-accent) 35%,transparent)!important;}
+#urlbar:not([open]),#urlbar:not([open]) .urlbar-input{color:var(--pg-ink)!important;}
+#urlbar .urlbar-page-action,#urlbar :is(#trust-icon-container,#identity-box>*,#tracking-protection-icon-container){border-radius:999px!important;}
+
+/* ── Tabs: only the active one is glass. ── */
+#tabbrowser-tabs .tabbrowser-tab{color:var(--pg-ink)!important;}
+.tab-background{border-radius:10px!important;transition:background-color 140ms ease;}
+.tabbrowser-tab:not([selected],[multiselected]):hover .tab-background{background:var(--pg-hover)!important;}
+.tabbrowser-tab:is([selected],[multiselected]) .tab-background{background:linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass))!important;border-color:transparent!important;outline:0!important;box-shadow:var(--pg-edge)!important;}
+
+/* ── Tab groups: the label is a glass tile like the tabs, tinted with the group's colour
+   instead of a solid drop; the letters carry the colour. ── */
+.tab-group-label{
+  background:linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass)),color-mix(in srgb,var(--tab-group-color) 20%,transparent)!important;
+  color:color-mix(in srgb,var(--tab-group-color) 55%,var(--pg-ink))!important;font-weight:600!important;
+  border-radius:9px!important;box-shadow:var(--pg-edge)!important;transition:var(--pg-spring);}
+.tab-group-label-hover-highlight{background:transparent!important;border-radius:11px!important;}
+.tab-group-label:hover{background:linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass)),color-mix(in srgb,var(--tab-group-color) 34%,transparent)!important;}
+/* Unnamed groups have no letter to show: a dot in the group's colour. CSS cannot tell them apart
+   except by Firefox's own (translated) name; other languages just get the tinted tile. */
+#tabbrowser-tabs .tab-group-label:is([aria-label="Unnamed group" i],[aria-label="Gruppo senza nome" i]){
+  background:radial-gradient(circle at 50% 50%,var(--tab-group-color) 4px,transparent 4.75px),linear-gradient(180deg,var(--pg-glass-hi),var(--pg-glass)),color-mix(in srgb,var(--tab-group-color) 14%,transparent)!important;}
+/* Collapsed strip: the group's line runs inside the pane, not on the window edge. */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-line,
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-label-container::after,
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-group-overflow-count-container::after{
+  inset-inline-start:5.5px!important;opacity:.75;}
+
+/* ── Sidebar strip (panel icons, vertical tabs): an inset glass pane. ── */
+#sidebar-container{position:relative!important;z-index:3!important;background:transparent!important;color:var(--pg-ink)!important;border:0!important;
+  --sidebar-background-color:transparent!important;--toolbar-color:var(--pg-ink)!important;}
+#sidebar-container::after{content:"";position:absolute;inset:4px;pointer-events:none;}
+#sidebar-container::after{z-index:-1;border-radius:14px;background:linear-gradient(180deg,var(--pg-sheen),transparent 18%),var(--pg-strip-tint);
+  box-shadow:inset 0 1px 0 var(--pg-rim),inset 1px 0 0 var(--pg-rim-soft),inset -1px 0 0 var(--pg-rim-soft),inset 0 -1px 0 var(--pg-rim-soft),0 0 0 .5px var(--pg-line),0 6px 18px -8px var(--pg-shadow);}
+
+/* Room between the pane's rounded top and bottom edges and the first tab / last button. */
+#sidebar-container{padding-block:7px!important;box-sizing:border-box!important;}
+/* Collapsed strip: Firefox centres its icons 1px left of the middle; the pane follows them. */
+#sidebar-container:not([sidebar-launcher-expanded],[sidebar-positionend])::after{right:6px;}
+
+/* ── Live bar (pageglass.live). The layer is 2.5× as tall as the toolbars, so 0.4 of it
+   is one toolbar height, whatever the density. Firefox does not know the bar depends on the page
+   below it, so an imperceptible animation keeps it redrawing: that is what costs GPU time. ── */
+@media not (-moz-pref("pageglass.live", false)){
+@keyframes pg-refresh{to{opacity:.996}}
+#navigator-toolbox::before{content:"";position:absolute;inset:0;pointer-events:none;}
+#navigator-toolbox::before{z-index:-2;bottom:auto;height:250%;clip-path:inset(0 0 60% 0);
+  /* Firefox can drop the entire backdrop with feDisplacementMap. Instead,
+     shift the page by one bar height, then sample progressively deeper
+     in the lower half. Slight overlap and a final blur soften the joins.
+     Coordinates are fractions of the 250% layer, not fixed pixel offsets. */
+  backdrop-filter:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'>\
+    <filter id='f' x='0' y='0' width='1' height='1' primitiveUnits='objectBoundingBox' color-interpolation-filters='sRGB'>\
+      <feOffset in='SourceGraphic' dy='-.400' result='page'/>\
+      <feOffset in='SourceGraphic' dy='-.404' y='.16' height='.05' result='a'/>\
+      <feOffset in='SourceGraphic' dy='-.412' y='.20' height='.04' result='b'/>\
+      <feOffset in='SourceGraphic' dy='-.424' y='.23' height='.04' result='c'/>\
+      <feOffset in='SourceGraphic' dy='-.440' y='.26' height='.04' result='d'/>\
+      <feOffset in='SourceGraphic' dy='-.460' y='.29' height='.04' result='e'/>\
+      <feOffset in='SourceGraphic' dy='-.484' y='.32' height='.03' result='f1'/>\
+      <feOffset in='SourceGraphic' dy='-.512' y='.34' height='.03' result='g'/>\
+      <feOffset in='SourceGraphic' dy='-.544' y='.36' height='.03' result='h'/>\
+      <feOffset in='SourceGraphic' dy='-.580' y='.38' height='.05' result='i'/>\
+      <feMerge><feMergeNode in='page'/><feMergeNode in='a'/><feMergeNode in='b'/><feMergeNode in='c'/>\
+        <feMergeNode in='d'/><feMergeNode in='e'/><feMergeNode in='f1'/><feMergeNode in='g'/>\
+        <feMergeNode in='h'/><feMergeNode in='i'/></feMerge>\
+    </filter></svg>#f") blur(3.2px) var(--pg-solid) var(--pg-tone);}
+#navigator-toolbox::after{animation:pg-refresh 1s linear infinite alternate;}
+#urlbar:not([open])>.urlbar-background,#searchbar{backdrop-filter:blur(8px) saturate(1.15);}
+}
+
+@media (prefers-reduced-motion:reduce){#navigator-toolbox *{transition:none!important;transform:none!important;}}
+@media (prefers-reduced-transparency:reduce){
+  #navigator-toolbox::before{display:none!important;}
+  #navigator-toolbox::after,#sidebar-container::after{background:var(--pg-fallback);animation:none;}
+  #urlbar:not([open])>.urlbar-background,#searchbar{backdrop-filter:none;}
+}
+}
